@@ -1,0 +1,190 @@
+% ICEIB 2027 revised IEEE conference manuscript
+% Copy this file to main.tex in Overleaf and compile with pdfLaTeX.
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\title{Taiwan Housing Intelligence Agent: An Evidence-Gated ReAct and RAG Architecture for Trustworthy Real-Estate Decision Support}
+
+\author{\IEEEauthorblockN{Chia-Yu Wu}
+\IEEEauthorblockA{Department / Graduate Institute, National Chung Hsing University, Taichung 402, Taiwan\\Email: 71150561112nchu@smail.nchu.edu.tw}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Residential decision support in Taiwan requires the integration of heterogeneous transaction records, building typologies, spatial contexts, parking components, and changing regulatory schedules. Public Actual Price Registration data provide useful market evidence, but they are historical, incomplete, and potentially misleading when parking allocations or area conventions are unclear. Conventional predictive models usually return point estimates without explicit sample boundaries, whereas unconstrained retrieval-augmented generation (RAG) systems may produce unsupported statements when evidence is sparse or outdated. We propose the Taiwan Housing Intelligence Agent (THIA), a domain-specific instantiation of the DIC3 data-driven, context-aware, and collaborative decision-support framework. THIA combines a bounded ReAct orchestrator, deterministic transaction-statistics tools, versioned regulatory RAG, and a formal Evidence and Safety Gate. A five-part response contract reports the value or range, sample scope, date, authoritative source, and limitations. Safe Stop is triggered when core evidence is absent, outdated, or schema-invalid. We audit an official Taichung City 115 Q3 (2026) snapshot containing 10,638 raw records and 32 fields. The audit identifies 9,152 residential candidates and 6,587 parking-bundled records (61.9\% of the raw snapshot). It establishes a \textbf{Conditional Go} baseline while withholding fabricated model scores or benchmark results until live experiments are completed.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Actual Price Registration, evidence gate, large language model agent, real-estate decision support, ReAct, retrieval-augmented generation, safe stop, Taiwan housing.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Urban open data and large language models (LLMs) have enabled increasingly interactive decision-support systems. In Taiwan's housing market, users require transaction comparisons, district-level context, and explanation of applicable rules. Taiwan's Actual Price Registration (APR) system provides useful disclosures, but public records must not be interpreted as a complete or real-time census~\cite{moi2026}. Nominal totals may reflect different floor areas, floor levels, parking allocations, property compositions, and disclosure lags.
+
+Three methodological challenges remain. First, point-estimation models provide no explicit sample boundary or measurement convention. Second, RAG can ground fluent prose, but retrieval alone cannot guarantee factual sufficiency or temporal validity~\cite{lewis2020}. Third, agentic systems may continue executing after invalid observations or exceed practical cost and latency limits~\cite{yao2023react}. These weaknesses are particularly consequential in real-estate settings, where unsupported price claims may influence decisions.
+
+Prior work has extended hedonic valuation through neural and spatially aware architectures~\cite{wang2021,chiu2022,wang2023,chou2023}. Taiwan-focused studies examine macroeconomic drivers and policy interventions~\cite{hung2025,yang2025}. SHAP and causal methods support feature interpretation and factor selection~\cite{lundberg2017,chang2025}. ReAct-style agents interleave reasoning with executable actions~\cite{yao2023react,schick2023,shen2023,wang2023plan,xu2023,shinn2023,yao2023tot,kim2024}. Recent real-estate agents and benchmarks demonstrate domain value while exposing unresolved reasoning gaps~\cite{haurum2024,zhu2025}. Nevertheless, statistical models rarely provide conversational provenance or abstention, and general-purpose agents lack Taiwan-specific schema, parking, and temporal controls.
+
+We address this gap with a spec-driven architecture that separates numerical computation from natural-language synthesis and makes abstention a structural behavior. Our contributions are:
+\begin{enumerate}
+\item A bounded ReAct + RAG design in which all transaction statistics are computed by deterministic tools.
+\item A formal Evidence and Safety Gate that audits schema, units, provenance, timeliness, spatial scope, and sample size.
+\item A Safe Stop mechanism and mandatory five-part response contract: value or range, sample scope, date, source, and limitations.
+\item A verified data-feasibility audit of the Taichung City 115 Q3 (2026) snapshot and a reproducible evaluation protocol.
+\end{enumerate}
+
+The remainder is organized as follows. Section~II reviews related work. Section~III presents THIA. Section~IV reports the data audit and planned verification. Section~V concludes.
+
+\section{Related Work}
+\subsection{Real-Estate Valuation and Spatial Validation}
+Classical hedonic models have been extended through neural models that fuse transaction attributes, location, and visual representations~\cite{wang2021}. Chiu et al. proposed a lightweight spatiotemporal model~\cite{chiu2022}, whereas Wang examined streetscape effects~\cite{wang2023}. Chou et al. incorporated coupled space-time structure into mass appraisal~\cite{chou2023}. Taiwan studies examine housing-price dynamics, macroeconomic variables, and tax-cooling policy~\cite{hung2025,yang2025}. SHAP provides additive explanations~\cite{lundberg2017}, but feature attribution should not be interpreted as causation. Chang et al. explored causal factor selection~\cite{chang2025}. Because observations are spatially and temporally correlated, random cross-validation can underestimate error; blocked and temporal splits are required~\cite{roberts2017,ecker2022}.
+
+\subsection{LLM Grounding and Tool-Use Agents}
+RAG grounds generation in retrieved evidence~\cite{lewis2020}. ReAct interleaves reasoning traces with executable actions~\cite{yao2023react}. Subsequent work introduced tool learning, multi-model routing, structured planning, reflection, deliberate search, and parallel tool execution~\cite{schick2023,shen2023,wang2023plan,xu2023,shinn2023,yao2023tot,kim2024}. Haurum et al. demonstrated a real-estate LangChain agent~\cite{haurum2024}, while Zhu and Han proposed the REAL benchmark for housing-service tasks~\cite{zhu2025}. These systems improve flexibility but do not inherently verify Taiwan-specific units, effective dates, sample scope, or de-identification constraints.
+
+\subsection{Research Gap}
+The valuation and agentic tracks have complementary strengths: statistical methods provide deterministic sample statistics, whereas agents offer flexible multi-condition retrieval and interaction. THIA unifies both without allowing unconstrained generation to create numerical claims. Evidence sufficiency is an explicit gate, and agentic orchestration is compared with a fixed workflow under identical data and knowledge sources.
+
+\begin{table*}[!t]
+\centering
+\caption{Comparative Summary of Representative Methods}
+\label{tab:related}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}p{1.7cm}p{2.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Reference} & \textbf{Method} & \textbf{Primary Strength} & \textbf{Operational Weakness} & \textbf{Relation to THIA}\\
+\midrule
+Lewis et al.~\cite{lewis2020} & RAG & Grounds generation in external evidence & Weak abstention on sparse evidence & Evidence-sufficiency gate\\
+Yao et al.~\cite{yao2023react} & ReAct & Interleaves thought, action, and observation & Unbounded loops and tool risk & Six-step tool budget\\
+Wang et al.~\cite{wang2021} & Multimodal valuation & Fuses heterogeneous features & Point prediction and weak provenance & Five-part statistical response\\
+Chou et al.~\cite{chou2023} & Space-time appraisal & Captures spatial and temporal dynamics & No RAG or abstention & Temporal and spatial checks\\
+Haurum et al.~\cite{haurum2024} & Real-estate agent & Demonstrates conversational utility & No Taiwan schema or Safe Stop & Domain-specific guardrails\\
+Zhu and Han~\cite{zhu2025} & REAL benchmark & Exposes LLM housing-service gaps & Outside Taiwan APR rules & Taiwan-specific evaluation\\
+Proposed THIA & Bounded ReAct + RAG & Deterministic calculations and evidence-gated abstention & Requires live validation & Integrates grounding and safety\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Proposed Design}
+\subsection{System Architecture}
+THIA contains six modules. The \emph{Query Validation Layer} converts natural language into typed fields for district, period, building type, area, and parking convention. The \emph{ReAct Orchestrator} selects approved actions for at most six steps and permits one retry after a transient failure. The \emph{Structured Transaction Tools} filter authorized datasets and execute counting and descriptive-statistics functions. The \emph{RAG Knowledge Store} retrieves versioned government dictionaries, parking rules, and policy documents. The \emph{Evidence and Safety Gate} validates evidence and isolates optional GIS or ML failures. The \emph{Response Module} returns a cited five-part answer or an explicit Safe Stop.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[node distance=0.45cm and 0.65cm, box/.style={draw,rounded corners=2pt,align=center,font=\scriptsize,fill=gray!5,inner sep=4pt,minimum height=0.7cm}, wide/.style={box,text width=11.5cm}, half/.style={box,text width=5.3cm}, arr/.style={-{Stealth[length=2mm]},semithick}]
+\node[wide](ui){\textbf{User Interface}\\Natural-language query $\leftrightarrow$ cited output or Safe Stop};
+\node[wide,below=of ui](qv){\textbf{Typed Query Validation}\\District, period, building type, area, parking convention};
+\node[wide,below=of qv](react){\textbf{Bounded ReAct Orchestrator}\\At most six steps; one transient retry; approved tools only};
+\node[half,below=0.5cm of react,xshift=-3cm](data){\textbf{Deterministic Transaction Tools}\\Filter, count, median, dispersion, baseline statistics};
+\node[half,below=0.5cm of react,xshift=3cm](rag){\textbf{Versioned RAG Store}\\Official schema, APR rules, source, version, effective date};
+\node[wide,below=2.2cm of react](gate){\textbf{Evidence and Safety Gate}\\Schema $\mid$ unit $\mid$ provenance $\mid$ timeliness $\mid$ scope $\mid$ sample size};
+\node[half,below=0.5cm of gate,xshift=-3cm,fill=green!7](answer){\textbf{Cited Response}\\Value + scope + date + source + limitations};
+\node[half,below=0.5cm of gate,xshift=3cm,fill=red!7](stop){\textbf{Safe Stop}\\No price claim + explicit evidence-gap report};
+\draw[arr](ui)--(qv); \draw[arr](qv)--(react); \draw[arr](react.south-|data.north)--(data.north); \draw[arr](react.south-|rag.north)--(rag.north); \draw[arr](data.south)--(gate.north-|data.south); \draw[arr](rag.south)--(gate.north-|rag.south); \draw[arr](gate.south-|answer.north)--(answer.north); \draw[arr](gate.south-|stop.north)--(stop.north);
+\end{tikzpicture}
+\caption{Layered THIA architecture.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Execution Rules}
+Each query is validated before tool execution. The orchestrator may retrieve structured evidence or regulatory text, but it may not calculate prices in an unconstrained generation step. Core observations are quarantined if the data schema, unit, source, date, or spatial alignment is invalid. Optional GIS or ML failures do not contaminate verified transaction statistics.
+
+The execution sequence is: (1) parse typed fields and reject out-of-scope requests; (2) execute only whitelisted tools for at most six steps; (3) quarantine invalid observations; (4) compute statistics deterministically; (5) audit every numerical and regulatory claim; and (6) return the five-part cited response or execute Safe Stop.
+
+\subsection{Formal Gate}
+Let a query be represented by $c=(d,\tau,b,u)$, where $d$ is district, $\tau$ is period, $b$ is building type, and $u$ is the unit and parking convention. An observation $o_i$ passes validity checking only if $S(o_i)$, $P(o_i)$, $U(o_i)$, $T(o_i)$, and $L(o_i)$ denote valid schema, provenance, units, time, and spatial scope:
+\begin{equation}
+v(o_i)=S(o_i)P(o_i)U(o_i)T(o_i)L(o_i).
+\end{equation}
+Let $E_{core}$ be valid core observations and $n_{core}$ their eligible sample count. For draft $y$, the gate is
+\begin{equation}
+G=\mathbb{I}\left[|E_{core}|\ge 1\land n_{core}\ge n_{min}\land C_{audit}(y,E_{core},E_{RAG})=1\right].
+\end{equation}
+If $G=0$, THIA emits $y_{stop}$ without a price assertion.
+
+\subsection{Illustrative Behavior}
+For a query concerning high-rise apartments in Xitun District, THIA extracts the district, period, building type, and unit convention. It filters the Taichung snapshot, computes descriptive statistics deterministically, retrieves the applicable parking rules, and applies the gate. A sufficient pass produces all five required elements. For a request asking for an exact guaranteed future price for an address, public records are de-identified and unsuitable for individualized appraisal. Query validation and the gate therefore trigger Safe Stop.
+
+\section{Experiment and Data Audit}
+\subsection{Evaluation Metrics}
+Evaluation has two layers. Layer~1 measures coverage, completeness, MAE, RMSE, and $R^2$ using temporal and spatial holdouts. Layer~2 measures tool legality, supported-citation accuracy, timeliness, unsupported-claim rate, Safe Stop rate, latency, and cost.
+
+\subsection{Completed Data-Feasibility Audit}
+We audited a public Taichung City 115 Q3 (2026) CSV, Government Open Data Platform Dataset ID 103038~\cite{taichung2026}. The snapshot contains 10,638 records across 32 fields. A researcher-defined residential rule yields 9,152 candidates. The raw data contain 6,587 land-and-building-plus-parking records, 2,565 land-and-building records, 1,377 land records, 94 parking records, and 15 building records. Thus, 61.9\% of raw records bundle parking components.
+
+Table~\ref{tab:audit} summarizes the audit. Residential candidates include 5,933 high-rise apartments, 1,553 mid-rise apartments, 1,461 townhouses, and 205 walk-up apartments. Date-code inspection indicates that 8,302 raw records predate 2026 Q3 and 2,336 fall within it; among candidates, the counts are 7,592 and 1,560, respectively. The release label is a publication-batch tag, and the official field dictionary requires confirmation. The audit result is \textbf{Conditional Go}: schema and inclusion review may proceed, but valuation training or causal claims remain premature.
+
+\begin{table*}[!t]
+\centering
+\caption{Completed Taichung 115 Q3 Data-Feasibility Audit}
+\label{tab:audit}
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}p{3.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Audit Dimension} & \textbf{Verified Result} & \textbf{Implication}\\
+\midrule
+Official source & Taichung Land Administration Bureau; Dataset 103038 & Single-snapshot baseline; no national-batch authorization\\
+Raw records & 10,638 records; 32 fields & Suitable for schema and pilot verification\\
+Residential candidates & 9,152 records & Researcher-filtered subset, not an official census\\
+Parking-bundled records & 6,587 of 10,638 raw records (61.9\%) & Unit-price and area conventions require caveats\\
+Building types & High-rise 5,933; mid-rise 1,553; townhouse 1,461; walk-up 205 & Suitable for stratified descriptive analysis\\
+Date codes & Raw: 8,302 pre-Q3 / 2,336 in-Q3; candidates: 7,592 / 1,560 & Requires official year-month dictionary verification\\
+Assessment & \textbf{Conditional Go} & Dictionary and inclusion review precede model training\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+No live model training, ablation run, or agent benchmark has been executed. This paper therefore reports inventory counts and protocol specifications only; it makes no claim about predictive accuracy or agent superiority.
+
+\subsection{Comparison and Verification Protocol}
+Layer~1 compares a district-and-building-type median baseline with linear and tree-based baselines under approved labels and strict temporal/spatial holdouts. Layer~2 compares a fixed deterministic workflow with bounded ReAct + RAG on the same query suite, snapshot, and knowledge base. The tuning space includes $T_{max}\in\{3,6,9\}$, RAG $k\in\{3,5,8\}$, and $n_{min}\in\{5,10,20\}$. The hypotheses are: H1, the gated agent maintains comparable citation support; H2, gating reduces unsupported price claims; and H3, if the fixed workflow matches reliability at lower cost, it is preferred for routine deployment.
+
+\subsection{Threats to Validity}
+Validity may be affected by single-city coverage, publication-batch semantics, bundled parking observations, de-identification, and regulatory drift. Descriptive transaction statistics must not be presented as predictive or causal appraisal. Public records cannot support guaranteed future prices or address-level personalized financial advice.
+
+\section{Conclusion}
+This paper presented THIA, a specification-driven, evidence-gated architecture for Taiwan housing decision support. It combines bounded ReAct orchestration, deterministic transaction tools, versioned RAG, and Safe Stop. The five-part response contract improves traceability by requiring the result, sample scope, date, source, and limitations.
+
+The completed audit establishes a verified Conditional Go baseline for Taichung 115 Q3: 10,638 raw records reduce to 9,152 residential candidates, and 61.9\% of raw records bundle parking components. These findings confirm the need for parking caveats and official date-dictionary verification. No predictive or agentic results are reported because live experiments remain pending.
+
+Future work will verify the year-month dictionary, execute leakage-aware benchmarks, test H1--H3, and evaluate user comprehension. National-batch authorization should precede production valuation or policy claims. Deployment should remain limited to decision support and exclude individualized guarantees, financial advice, legal advice, and unsupported extrapolation.
+
+\begin{thebibliography}{99}
+\bibitem{wang2021} P.-Y. Wang, Y.-C. Lin, and C.-H. Lee, ``Deep learning model for house price prediction using heterogeneous data analysis,'' \emph{IEEE Access}, 2021.
+\bibitem{chiu2022} S.-M. Chiu \emph{et al.}, ``Estate price prediction system based on temporal and spatial features,'' \emph{Applied Intelligence}, 2022.
+\bibitem{wang2023} G.-Y. Wang, ``The effect of environment on housing prices: Evidence from Google Street View,'' \emph{Journal of Forecasting}, 2023.
+\bibitem{chou2023} S.-C. Chou \emph{et al.}, ``Application of mass appraisal models with time and space factors,'' \emph{Journal of Housing Studies}, 2023.
+\bibitem{hung2025} C.-H. Hung \emph{et al.}, ``The housing price dynamics and macroeconomic factors: Evidence of Taiwan,'' \emph{International Journal of Strategic Property Management}, 2025.
+\bibitem{yang2025} Y. Yang, ``Influence of a special tax-cooling measure on housing prices in Taiwan,'' \emph{Japanese Economic Review}, 2025.
+\bibitem{lundberg2017} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{Proc. NeurIPS}, 2017, pp. 4765--4774.
+\bibitem{chang2025} R.-I. Chang \emph{et al.}, ``Housing price prediction using an AI agent with causal inference,'' \emph{IEEE Access}, 2025.
+\bibitem{roberts2017} D. R. Roberts \emph{et al.}, ``Cross-validation strategies for data with spatial or temporal structure,'' \emph{Ecography}, vol. 40, no. 8, pp. 913--929, 2017.
+\bibitem{ecker2022} M. D. Ecker and H. R. Isakson, ``Cross-validation techniques for resampling housing sales,'' \emph{Journal of Property Tax Assessment and Administration}, 2022.
+\bibitem{lewis2020} P. Lewis \emph{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP,'' in \emph{Proc. NeurIPS}, 2020.
+\bibitem{yao2023react} S. Yao \emph{et al.}, ``ReAct: Synergizing reasoning and acting in language models,'' in \emph{Proc. ICLR}, 2023.
+\bibitem{schick2023} T. Schick \emph{et al.}, ``Toolformer: Language models can teach themselves to use tools,'' in \emph{Proc. NeurIPS}, 2023.
+\bibitem{shen2023} Y. Shen \emph{et al.}, ``HuggingGPT: Solving AI tasks with ChatGPT,'' in \emph{Proc. NeurIPS}, 2023.
+\bibitem{wang2023plan} L. Wang \emph{et al.}, ``Plan-and-solve prompting,'' in \emph{Proc. ACL}, 2023.
+\bibitem{xu2023} B. Xu \emph{et al.}, ``ReWOO: Decoupling reasoning from observations,'' \emph{arXiv:2305.18323}, 2023.
+\bibitem{shinn2023} N. Shinn \emph{et al.}, ``Reflexion: Language agents with verbal reinforcement learning,'' in \emph{Proc. NeurIPS}, 2023.
+\bibitem{yao2023tot} S. Yao \emph{et al.}, ``Tree of thoughts: Deliberate problem solving with large language models,'' in \emph{Proc. NeurIPS}, 2023.
+\bibitem{kim2024} S. Kim \emph{et al.}, ``An LLM compiler for parallel function calling,'' in \emph{Proc. ICML}, 2024.
+\bibitem{haurum2024} K. R. Haurum \emph{et al.}, ``Real estate with AI: An agent based on LangChain,'' \emph{Procedia Computer Science}, 2024.
+\bibitem{zhu2025} K. Zhu and Y. Han, ``REAL: Benchmarking abilities of large language models for housing transactions and services,'' \emph{arXiv preprint}, 2025.
+\bibitem{moi2026} Ministry of the Interior, Taiwan, ``Real Estate Actual Price Inquiry Service and Batch Open Data,'' 2026. [Online]. Available: \url{https://lvr.land.moi.gov.tw/}
+\bibitem{taichung2026} Taichung City Government, Land Administration Bureau, ``Real Estate Actual Price Registration transaction data, 115 Q3,'' Government Open Data Platform, Dataset 103038, 2026.
+\end{thebibliography}
+\end{document}
