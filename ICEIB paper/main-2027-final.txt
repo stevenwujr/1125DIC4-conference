@@ -31,6 +31,8 @@ Actual Price Registration, evidence gate, large language model agent, real-estat
 \section{Introduction}
 Urban open data and large language models (LLMs) have enabled increasingly interactive decision-support systems. In Taiwan's housing market, users require transaction comparisons, district-level context, and explanation of applicable rules. Taiwan's Actual Price Registration (APR) system provides useful disclosures, but public records must not be interpreted as a complete or real-time census~\cite{moi2026}. Nominal totals may reflect different floor areas, floor levels, parking allocations, property compositions, and disclosure lags.
 
+The public implementation and documentation repository for this study, Taiwan Housing Intelligence Agent~\cite{project2026}, provides the specification, data-governance artifacts, and reproducible audit scripts. It also records the boundary between completed feasibility checks and planned runtime evaluation.
+
 Three methodological challenges remain. First, point-estimation models provide no explicit sample boundary or measurement convention. Second, RAG can ground fluent prose, but retrieval alone cannot guarantee factual sufficiency or temporal validity~\cite{lewis2020}. Third, agentic systems may continue executing after invalid observations or exceed practical cost and latency limits~\cite{yao2023react}. These weaknesses are particularly consequential in real-estate settings, where unsupported price claims may influence decisions.
 
 Prior work has extended hedonic valuation through neural and spatially aware architectures~\cite{wang2021,chiu2022,wang2023,chou2023}. Taiwan-focused studies examine macroeconomic drivers and policy interventions~\cite{hung2025,yang2025}. SHAP and causal methods support feature interpretation and factor selection~\cite{lundberg2017,chang2025}. ReAct-style agents interleave reasoning with executable actions~\cite{yao2023react,schick2023,shen2023,wang2023plan,xu2023,shinn2023,yao2023tot,kim2024}. Recent real-estate agents and benchmarks demonstrate domain value while exposing unresolved reasoning gaps~\cite{haurum2024,zhu2025}. Nevertheless, statistical models rarely provide conversational provenance or abstention, and general-purpose agents lack Taiwan-specific schema, parking, and temporal controls.
@@ -147,7 +149,7 @@ Assessment & \textbf{Conditional Go} & Dictionary and inclusion review precede m
 \end{tabularx}
 \end{table*}
 
-No live model training, ablation run, or agent benchmark has been executed. This paper therefore reports inventory counts and protocol specifications only; it makes no claim about predictive accuracy or agent superiority.
+No live model training, ablation run, or agent benchmark has been executed in the public project repository. The repository's experiment artifacts contain protocol and documentation placeholders rather than completed empirical benchmark results~\cite{project2026}. This paper therefore reports inventory counts and protocol specifications only; it makes no claim about predictive accuracy or agent superiority.
 
 \subsection{Comparison and Verification Protocol}
 Layer~1 compares a district-and-building-type median baseline with linear and tree-based baselines under approved labels and strict temporal/spatial holdouts. Layer~2 compares a fixed deterministic workflow with bounded ReAct + RAG on the same query suite, snapshot, and knowledge base. The tuning space includes $T_{max}\in\{3,6,9\}$, RAG $k\in\{3,5,8\}$, and $n_{min}\in\{5,10,20\}$. The hypotheses are: H1, the gated agent maintains comparable citation support; H2, gating reduces unsupported price claims; and H3, if the fixed workflow matches reliability at lower cost, it is preferred for routine deployment.
@@ -161,6 +163,8 @@ This paper presented THIA, a specification-driven, evidence-gated architecture f
 The completed audit establishes a verified Conditional Go baseline for Taichung 115 Q3: 10,638 raw records reduce to 9,152 residential candidates, and 61.9\% of raw records bundle parking components. These findings confirm the need for parking caveats and official date-dictionary verification. No predictive or agentic results are reported because live experiments remain pending.
 
 Future work will verify the year-month dictionary, execute leakage-aware benchmarks, test H1--H3, and evaluate user comprehension. National-batch authorization should precede production valuation or policy claims. Deployment should remain limited to decision support and exclude individualized guarantees, financial advice, legal advice, and unsupported extrapolation.
+
+The specification, audit artifacts, and future experiment protocols are available from the public Taiwan Housing Intelligence Agent repository~\cite{project2026}.
 
 \begin{thebibliography}{99}
 \bibitem{wang2021} P.-Y. Wang, Y.-C. Lin, and C.-H. Lee, ``Deep learning model for house price prediction using heterogeneous data analysis,'' \emph{IEEE Access}, 2021.
@@ -186,5 +190,6 @@ Future work will verify the year-month dictionary, execute leakage-aware benchma
 \bibitem{zhu2025} K. Zhu and Y. Han, ``REAL: Benchmarking abilities of large language models for housing transactions and services,'' \emph{arXiv preprint}, 2025.
 \bibitem{moi2026} Ministry of the Interior, Taiwan, ``Real Estate Actual Price Inquiry Service and Batch Open Data,'' 2026. [Online]. Available: \url{https://lvr.land.moi.gov.tw/}
 \bibitem{taichung2026} Taichung City Government, Land Administration Bureau, ``Real Estate Actual Price Registration transaction data, 115 Q3,'' Government Open Data Platform, Dataset 103038, 2026.
+\bibitem{project2026} W. P.-L. Wu \emph{et al.}, ``Taiwan Housing Intelligence Agent,'' GitHub repository, 2026. [Online]. Available: \url{https://github.com/wupojung/Taiwan-Housing-Intelligence-Agent}
 \end{thebibliography}
 \end{document}
