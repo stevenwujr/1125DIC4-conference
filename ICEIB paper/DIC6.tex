@@ -1,0 +1,278 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{pdflscape}
+\usepackage{caption}
+\usepackage[numbers,sort&compress]{natbib}
+
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!55!black}
+\setstretch{1.08}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.4em}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\THIA}{\textsc{THIA}}
+
+\title{\textbf{Chapter II. Related Work}\\
+\large Taiwan Housing Intelligence Agent: A Spec-Driven, Context-Aware ReAct and RAG Design with Evidence-Gated Safe Stop}
+\author{Research Draft Based on DIC4}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This chapter reviews the research foundations of the Taiwan Housing Intelligence Agent (\THIA) using the two-track structure established in DIC4: (1) real-estate valuation, spatial--temporal analysis, and explainability; and (2) retrieval-grounded language models and tool-using agents. It first traces methods from comparable-sales and hedonic appraisal through conventional machine learning, spatiotemporal and multimodal deep learning, and model interpretation. It then reviews RAG, ReAct, tool-use, planning, reflection, and real-estate-specific agent evaluation. The proposed contribution is positioned as a domain-specific integration of deterministic transaction analytics, versioned regulatory retrieval, bounded tool orchestration, and an Evidence and Safety Gate that can trigger Safe Stop. The chapter distinguishes completed data-feasibility findings from experiments that remain pending. Bibliographic details are preserved from the DIC4 reference list where complete; incomplete entries are explicitly marked for verification rather than silently completed.
+\end{abstract}
+
+\section{A2Z Outline and Research Position}
+
+\subsection{A2Z outline for Chapter II}
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{A -- Area:} Taiwan residential real-estate decision support using Actual Price Registration data.
+\item \textbf{B -- Background:} Transaction disclosures are historical, heterogeneous, spatially limited, and affected by bundled parking and area definitions.
+\item \textbf{C -- Challenge:} Price models can suffer from spatial/temporal leakage and weak uncertainty communication; unconstrained LLM agents can make unsupported claims.
+\item \textbf{D -- Direction:} Review two tracks: valuation analytics and agentic knowledge-grounded systems.
+\item \textbf{E -- Evolution:} Move from hedonic and statistical appraisal to ML/DL, then from retrieval grounding to bounded tool-using agents.
+\item \textbf{F -- Findings from literature:} Predictive accuracy, conversational flexibility, provenance, and abstention are separate properties.
+\item \textbf{G -- Gap:} Existing methods do not jointly enforce Taiwan-specific data semantics, evidence provenance, bounded actions, and deterministic abstention.
+\item \textbf{H -- Hypothesis:} A bounded ReAct+RAG design with an explicit Evidence Gate may improve complex-query flexibility while controlling unsupported claims; this remains to be tested.
+\item \textbf{I -- Integration:} Combine validated transaction tools, versioned RAG, bounded ReAct, and claim-level evidence auditing.
+\item \textbf{J -- Judgement:} Compare strengths and limitations of each family under the same data, queries, and governance constraints.
+\item \textbf{K -- Key contribution:} An auditable architecture and falsifiable two-layer evaluation protocol, not a claim that a new foundation model has been invented.
+\item \textbf{L -- Limitations:} Single-city snapshot, date-code ambiguity, parking bundling, de-identified locations, and pending model/agent experiments.
+\item \textbf{M -- Methods:} Classical valuation, ML/DL, explainability/validation, RAG, and agent methods.
+\item \textbf{N -- New proposed:} Spec-driven integration and evidence-gated Safe Stop for Taiwan housing queries.
+\item \textbf{O -- Organize:} Comparative article table and SWOT synthesis.
+\end{enumerate}
+
+\subsection{Top ten relevant AI/deep-learning research paths}
+The following are research pathways ranked by relevance to this project, not a universal ranking of the ten most successful deep-learning fields.
+
+\begin{longtable}{L{0.045\textwidth}L{0.22\textwidth}L{0.31\textwidth}L{0.31\textwidth}}
+\caption{Ten research paths ranked by relevance to THIA.}\label{tab:paths}\\
+\toprule
+\textbf{\#} & \textbf{Path} & \textbf{Representative methods} & \textbf{Role in THIA}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Path} & \textbf{Representative methods} & \textbf{Role in THIA}\\
+\midrule
+\endhead
+1 & Trustworthy agentic decision support & Bounded ReAct, tool whitelist, evidence gate, abstention & Primary system path; controls actions and unsupported outputs.\\
+2 & Retrieval-augmented generation & Sparse/dense retrieval, metadata filters, reranking & Retrieves versioned regulations, data dictionaries, and domain definitions.\\
+3 & Structured-data analytics & Hedonic regression, Random Forest, gradient boosting & Core numerical analysis of transaction records.\\
+4 & Spatiotemporal modelling & Spatial features, temporal holdout, spatial blocking, CNN--LSTM & Represents market and neighbourhood dependence; conditional on valid dates and coverage.\\
+5 & Explainable AI & SHAP, feature attribution, sensitivity analysis & Explains model behaviour; does not establish causality.\\
+6 & Multimodal deep learning & Tabular + imagery, CNN, attention, feature fusion & Optional extension if licensed and geospatially aligned imagery is available.\\
+7 & Tabular deep learning & MLP, embeddings, attention-based tabular models & Experimental comparison only after strong tree baselines.\\
+8 & Causal inference & Causal graphs, treatment effects, quasi-experimental designs & Future work for policy or causal claims; not implied by SHAP.\\
+9 & LLM planning and reflection & Plan-and-Solve, ReWOO, Reflexion, Tree of Thoughts & Related agent strategies; compare only if they solve a defined project need.\\
+10 & Parallel tool orchestration & Function calling, LLM compiler, multi-model orchestration & Potential efficiency extension; not required for the initial bounded prototype.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Which path does THIA belong to?}
+The primary path is \textbf{Trustworthy, domain-specific Agentic AI for real-estate decision support}. It is not accurately described as a pure deep-learning price-prediction project. DIC4 defines the central system as a bounded ReAct orchestrator connected to deterministic transaction-statistics tools and versioned regulatory RAG, with an explicit Evidence and Safety Gate and Safe Stop. Deep learning is one supporting valuation track, particularly where spatial, temporal, or visual data can be validated. The project therefore has two connected research tracks: (i) real-estate analytics and (ii) grounded agent orchestration. Its research question concerns the reliability and flexibility of the integrated decision-support system, not merely which neural network obtains the lowest price-prediction error.
+
+\section{Core Technologies and Priority}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Recommended technical priorities derived from DIC4.}
+\begin{tabularx}{\textwidth}{L{0.09\textwidth}L{0.27\textwidth}YL{0.16\textwidth}}
+\toprule
+\textbf{Priority} & \textbf{Technology} & \textbf{Why it matters} & \textbf{Status}\\
+\midrule
+P0 & Data dictionary, schema and inclusion validation & Resolve transaction categories, parking bundles, area units, ROC date semantics, missingness, and de-identification before modelling. & Required first\\
+P0 & Deterministic transaction tools & Produce reproducible counts, medians, quantiles, filters, and unit calculations; the LLM must not invent statistics. & Required first\\
+P0 & Evidence and Safety Gate / Safe Stop & Validate schema, provenance, units, time, spatial scope, sample sufficiency, and claim support. & Core design\\
+P1 & Versioned RAG & Store source, jurisdiction, version, publication/effective dates, and section-level provenance. & Core design\\
+P1 & Bounded ReAct & Whitelist tools, set $T_{\max}=6$, allow at most one transient retry, and log actions/observations. & Core design\\
+P1 & Agent evaluation & Compare fixed workflow, ungated ReAct, and gated ReAct on identical query sets and sources. & Pending\\
+P2 & Hedonic / tree-based models & Establish interpretable and strong tabular baselines before deep learning. & After data audit\\
+P2 & Spatial/temporal validation and SHAP & Evaluate generalization and inspect model attributions without causal overclaiming. & After labels validated\\
+P3 & Multimodal / causal extensions & Require reliable imagery, GIS joins, adequate data, or a defensible causal identification strategy. & Optional future work\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{II. Related Work}
+
+\subsection{M. Methods: From Classical Valuation to Agentic AI}
+
+\subsubsection{M.1 Comparable-sales and hedonic valuation}
+Conventional residential appraisal begins with comparable transactions and attribute-based valuation. Hedonic pricing models treat a dwelling as a bundle of characteristics and estimate the implicit relationship between those characteristics and observed prices. This provides a transparent analytical foundation for features such as floor area, building age, building type, floor level, location, and accessibility. For THIA, the value of this tradition is not that it solves every nonlinear housing problem, but that it forces the project to define what is being compared and which property attributes are represented. A weakness is sensitivity to omitted variables, functional-form assumptions, and changing market conditions. The DIC4 reference list does not include a dedicated foundational hedonic-pricing citation; therefore, a canonical source should be added and verified before final submission rather than fabricating one.
+
+\subsubsection{M.2 Conventional machine learning and mass appraisal}
+Machine-learning valuation methods extend statistical appraisal by learning nonlinear relationships and interactions among transaction attributes. The DIC4 bibliography includes Taiwan-focused machine-learning theses [23], [24], and a spatiotemporal mass-appraisal study [4]. These sources are directly relevant to the local data context, but their full metadata and experimental details should be checked against the original publications. Tree-based methods such as Random Forest and gradient boosting are sensible candidates for structured transaction data because they can model nonlinearities without requiring a deep neural architecture. They should be compared with simple district/building-type medians and transparent regression baselines. A more complex model should be retained only if it improves performance under leakage-resistant validation and does not compromise interpretability or reproducibility.
+
+\subsubsection{M.3 Spatial, temporal, and multimodal deep learning}
+Housing prices are spatially and temporally dependent. Wang et al. [1] study heterogeneous housing data with a joint self-attention mechanism, while Chiu et al. [2] examine temporal and spatial features with a lightweight deep-learning model. Wang [3] considers environmental information derived from Google Street View, and Chou et al. [4] address mass appraisal with time and space factors. Together, these studies motivate the use of richer location and neighbourhood representations. However, these methods require more than a large model: transaction dates must be semantically correct, image data must be licensed and aligned, and spatial joins must not leak information from the test region. DIC4 currently describes a single Taichung Q3 2026 snapshot and identifies date-code semantics as unresolved. Therefore, a full temporal deep-learning experiment cannot be assumed feasible until the date dictionary and historical coverage are verified.
+
+\subsubsection{M.4 Explainability, causal analysis, and validation}
+Lundberg and Lee [8] introduced SHAP as a unified framework for additive feature attribution. It can help THIA inspect whether fitted models rely on plausible features, but attribution is not causal identification. Chang et al. [7] connect AI-agent housing prediction with causal inference for societal factor selection; the exact design and assumptions should be reviewed before using it to support causal claims. Validation strategy is equally important. Roberts et al. [9] discuss cross-validation for data with temporal, spatial, hierarchical, or phylogenetic structure, while Ecker and Isakson [10] examine resampling approaches for housing sales. These studies support spatially and temporally structured holdouts rather than relying only on random train/test splits. For THIA, a random split may overstate generalization when neighbouring or temporally adjacent transactions appear in both training and test sets.
+
+\subsubsection{M.5 RAG and language-model grounding}
+Lewis et al. [11] introduced retrieval-augmented generation for knowledge-intensive NLP tasks. RAG is relevant to THIA because official transaction definitions, regulatory documents, and data dictionaries can change over time. A retrieval system can expose source material to the agent, but relevance is not equivalent to authority, currency, or sufficiency. THIA therefore needs metadata-aware retrieval: jurisdiction, source identity, version, publication date, effective date, and section-level provenance. A retrieved passage should not authorize a numerical housing estimate unless the required transaction data and scope checks also pass.
+
+\subsubsection{M.6 Tool-using agents, planning, and domain benchmarks}
+Yao et al. [12] proposed ReAct, which interleaves reasoning and actions. Subsequent work explores self-supervised tool use [13], model orchestration [14], planning [15], decoupled reasoning and observation [16], reflection [17], tree search [18], and parallel function calling [19]. These methods show that language models can coordinate tools and multi-step tasks, but increased autonomy can also increase latency, tool misuse, and execution complexity. Haurum et al. [20] provide a real-estate agent prototype, while Zhu and Han [21] introduce the REAL benchmark for housing transactions and services. These domain-specific studies are particularly relevant to THIA, although they do not automatically address Taiwan's Actual Price Registration semantics, bundled parking, local date coding, or the proposed Safe Stop requirements.
+
+\subsection{N. New Proposed: Research Trend, Gap, and THIA's Contribution}
+
+The trend across the two literature tracks is a shift from isolated prediction or text generation toward integrated systems that retrieve evidence, invoke tools, and expose the limits of their outputs. THIA's proposed contribution should be stated as a system-integration and evaluation contribution, not as the invention of RAG, ReAct, SHAP, or deep-learning valuation.
+
+First, THIA separates numerical computation from language generation. Structured transaction tools calculate counts and descriptive statistics; the LLM interprets the request, selects permitted tools, and explains verified observations. Second, its RAG corpus is intended to be versioned and jurisdiction-aware so that retrieved regulatory information can be checked for temporal validity. Third, the ReAct loop is bounded by a finite tool whitelist, a maximum of six steps, and at most one transient retry. Fourth, the Evidence and Safety Gate checks schema validity, provenance, unit consistency, temporal validity, spatial-scope alignment, minimum sample sufficiency, and claim-level support. When a required condition fails, Safe Stop returns an explanation without making an unsupported price claim. Fifth, the user-facing answer follows the five-part contract specified in DIC4: value, sample scope, date, source, and limitations.
+
+The research gap is the absence, in the reviewed project-relevant methods, of a single evaluated design that combines these controls for Taiwan-specific public transaction data. This is a scoped gap statement, not a claim that no similar system exists anywhere. The proposed experiments must test whether bounded ReAct+RAG offers measurable benefit over a fixed deterministic workflow on complex multi-condition queries, and whether the Evidence Gate reduces unsupported price claims relative to ungated ReAct. Until those experiments are executed, the contribution is a proposed architecture and a falsifiable protocol.
+
+\subsection{O. Organize: Article Summary and Critical Comparison}
+
+Table~\ref{tab:literature} organizes the most relevant DIC4 references. The full 24-item bibliography is retained in the References section; incomplete bibliographic records are marked for verification.
+
+\begin{landscape}
+\scriptsize
+\begin{longtable}{p{1.1cm}p{3.0cm}p{2.8cm}p{3.1cm}p{3.6cm}p{6.2cm}}
+\caption{Article summary table: selected literature from the DIC4 bibliography.}\label{tab:literature}\\
+\toprule
+\toprule
+\textbf{Ref.} & \textbf{Problem} & \textbf{Method} & \textbf{Data / domain} & \textbf{Main contribution} & \textbf{Limitation and THIA relevance}\\
+\midrule
+\texttt{[1]} & House-price prediction & Heterogeneous data and joint self-attention & Housing transactions and visual/location features & Multimodal feature fusion & Data and geospatial alignment are demanding; useful as a conditional extension.\\
+\texttt{[2]} & Estate-price prediction & Temporal/spatial features; lightweight deep learning & Taiwan estate-price context & Models spatial and temporal signals with efficiency concerns & Predictive modelling does not provide agent-level provenance or abstention.\\
+\texttt{[3]} & Environmental influence on prices & Google Street View features & Housing/environmental observations & Adds street-level environmental context & Verify image coverage, licensing, date alignment, and complete metadata.\\
+\texttt{[4]} & Mass appraisal & Time- and space-aware appraisal & Housing transaction data & Addresses spatiotemporal heterogeneity & Does not itself solve conversational grounding or Safe Stop.\\
+\texttt{[5]} & Taiwan housing-price dynamics & Macroeconomic/index analysis & Taiwan urban housing market & Links housing dynamics with macroeconomic factors & Aggregate relationships do not directly answer property-level queries.\\
+\texttt{[6]} & Tax-cooling policy and prices & Policy/econometric analysis & Taiwan housing market & Studies a policy-related price effect & Causal interpretation depends on identification assumptions.\\
+\texttt{[7]} & Societal factor selection & AI agent with causal inference & Residential housing datasets & Connects agentic prediction and causal factors & Inspect assumptions and cohort design before adopting causal claims.\\
+\texttt{[8]} & Model interpretation & SHAP additive feature attribution & General ML prediction settings & Local/global feature attribution & Attribution is not causality.\\
+\texttt{[9]} & Structured validation & Spatial, temporal, and hierarchical CV & Dependent datasets & Shows why random CV may be misleading & General validation principles must be adapted to housing splits.\\
+\texttt{[10]} & Housing-sales resampling & Cross-validation/resampling & Housing sales & Examines resampling stability & Full publication details and exact recommendations require verification.\\
+\texttt{[11]} & Knowledge-intensive QA & RAG & Open-domain QA / retrieved text & Grounds generation in external knowledge & Retrieval alone does not ensure freshness or sufficient evidence.\\
+\texttt{[12]} & Reasoning and acting & ReAct loop & Interactive QA and tool tasks & Interleaves reasoning and tool actions & Requires action bounds and evidence checks.\\
+13--19 & Tool use, planning, reflection, search, parallel calls & Toolformer, HuggingGPT, Plan-and-Solve, ReWOO, Reflexion, Tree of Thoughts, LLM Compiler & General LLM agent tasks & Expand tool-use and planning strategies & Not all are necessary for THIA's first prototype; avoid complexity without measurable gain.\\
+\texttt{[20]} & Real-estate conversational agent & LangChain-based agent & Real-estate information tasks & Domain-specific agent prototype & Taiwan data semantics and parking caveats remain project-specific.\\
+\texttt{[21]} & Housing-service LLM evaluation & REAL benchmark & Housing transaction/service tasks & Domain benchmark for LLM capabilities & Benchmark coverage must be adapted to Taiwan disclosure rules.\\
+\texttt{[22]} & Official transaction data & Government inquiry and batch data portals & Taiwan Actual Price Registration & Authoritative data source and public interface & Verify current download scope, data dictionary, and permitted use.\\
+23--24 & Taiwan housing price prediction & Machine-learning theses & Taiwan transaction records & Local applied ML precedents & Thesis details, features, splits, and results should be checked in the original documents.\\
+\bottomrule
+\end{longtable}
+\end{landscape}
+
+\subsubsection{SWOT synthesis: four method families by five dimensions}
+The following 4-by-5 matrix uses four method families and five columns: method family, strengths, weaknesses, opportunities, and threats. It is a comparative judgement for this project, not a universal ranking.
+
+\begin{landscape}
+\begin{table}[p]
+\centering
+\small
+\caption{SWOT-oriented 4-by-5 comparison of research methods.}
+\label{tab:swot}
+\begin{tabular}{p{3cm}p{4.7cm}p{4.7cm}p{4.7cm}p{4.7cm}}
+\toprule
+\textbf{Method family} & \textbf{Strengths} & \textbf{Weaknesses} & \textbf{Opportunities} & \textbf{Threats}\\
+\midrule
+Classical/statistical appraisal & Transparent assumptions; interpretable coefficients; clear baseline for comparables. & Functional-form limits; omitted-variable sensitivity; may miss nonlinear interactions. & Establish defensible transaction filters, comparables, and unit definitions. & Market shifts or poor comparables can produce misleading estimates.\\
+ML and deep-learning valuation & Learns nonlinear patterns; can integrate tabular, spatial, temporal, and image features. & Greater data/compute needs; opacity; leakage and overfitting risks. & Improve conditional prediction when valid history and aligned modalities exist. & Random-split optimism, biased coverage, and false confidence in point estimates.\\
+RAG and general tool-using agents & Flexible natural-language interface; access to external documents and tools. & Retrieval errors, stale documents, hallucination, latency, and action-loop risk. & Make official housing data and regulations easier to query. & Prompt/tool misuse or irrelevant evidence can produce unsupported claims.\\
+THIA evidence-gated bounded agent & Deterministic tools, bounded steps, provenance checks, explicit abstention, five-part output. & More engineering and governance overhead; may abstain too often if thresholds are poorly set. & Trustworthy Taiwan-specific decision support with measurable reliability. & Incorrect schemas, stale source metadata, or flawed gate rules can still fail.\\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{landscape}
+
+\section{Discussion}
+
+\subsection{The research problem is broader than point prediction}
+The central problem addressed by THIA is not simply to estimate a house price. A useful housing decision-support system must first establish what the user is asking about: administrative district, time window, building typology, area definition, parking treatment, and the intended comparison group. Public transaction records are historical disclosures and should not be represented as a complete real-time view of market equilibrium. A point estimate without a clear sample scope can therefore create false precision. The DIC4 design responds by requiring a five-part answer contract: value, sample scope, date, source, and limitations. This is a meaningful design choice because it makes the conditions of an answer visible rather than hiding them behind a fluent narrative.
+
+The two literature tracks in DIC4 solve different parts of this problem. Real-estate valuation research develops methods for extracting patterns from transaction data. Agentic AI research develops methods for interpreting requests, retrieving information, and invoking tools. Neither track alone guarantees a reliable end-to-end answer. A high-performing valuation model can still be used outside its valid geographic or temporal range. A capable language agent can still select an invalid dataset, misunderstand units, or turn a weak retrieval match into a confident assertion. THIA's central research question is consequently an integration question: can a bounded, evidence-gated agent make complex housing queries more flexible without weakening the evidential standards applied to its answers?
+
+\subsection{Why the valuation track should progress from simple to complex}
+The literature review should not imply that deep learning is automatically superior to conventional methods. A transparent baseline is necessary to determine whether additional model complexity is justified. For THIA, a district/building-type median is an appropriate descriptive baseline. A hedonic or linear regression baseline can provide interpretable associations between property attributes and observed prices. Tree-based models can then test nonlinearities and interactions. Only after these comparisons should the project consider deeper architectures such as CNN--LSTM or multimodal attention models.
+
+This sequence also protects the project from a mismatch between model capacity and data quality. DIC4 reports a single Taichung Q3 2026 snapshot with 10,638 raw records across 32 fields and 9,152 researcher-filtered residential candidates. That volume supports schema inspection and a pilot feasibility assessment, but it does not by itself establish that a deep neural model will generalize. Effective sample size depends on geographic diversity, temporal coverage, repeated observations, label reliability, and the number of usable features. A model with many parameters may fit local peculiarities without learning stable market relationships. A complex model should therefore be retained only when it provides a measurable benefit over simpler baselines under a valid evaluation design.
+
+\subsection{Spatial and temporal validation is not optional}
+Housing observations are dependent. Nearby properties share location attributes, amenities, infrastructure, and local demand. Transactions recorded in the same period may also reflect common interest-rate conditions, policy changes, and macroeconomic events. If random splitting places neighbouring or temporally adjacent observations in both training and test sets, the test set may not represent the challenge of predicting in a new area or a future period. The validation literature cited in DIC4 [9], [10] therefore matters directly to the design of THIA's experiments.
+
+At minimum, the project should distinguish temporal holdout from spatial holdout. A temporal holdout tests whether a model trained on earlier records generalizes to later records. A spatial holdout tests whether it generalizes to a geographically separated region. These answer different questions and should be reported separately. The current DIC4 audit identifies a date-code issue: within the publication batch labelled ``115 Q3'', many records carry date codes earlier than 2026 Q3. The official ROC year-month semantics must be confirmed before the data can be used as a reliable temporal sequence. Until this is resolved, the project should avoid claims that the snapshot represents a clean Q3 time cohort.
+
+\subsection{Multimodal learning is promising but conditional}
+The studies by Wang et al. [1], Chiu et al. [2], and Wang [3] motivate richer representations of property and neighbourhood context. Transaction attributes alone may omit visual or environmental characteristics that influence buyer perception. Satellite imagery, street-view imagery, facility information, and spatial features can potentially improve the representation of neighbourhood context. Attention mechanisms may help combine heterogeneous modalities, while temporal models may represent changing conditions.
+
+These benefits depend on data alignment. Images must be licensed, georeferenced, and sufficiently close in time to the transaction. Facility layers must have valid coordinates and dates. If image coverage is uneven, the model may learn geographic coverage patterns rather than housing characteristics. If the dataset has only a short time span, a temporal neural network may be unjustified. The DIC4 project should therefore treat multimodal deep learning as a later branch, activated only after the team can demonstrate reliable data access, modality alignment, and a leakage-resistant test design. This staged approach is more defensible than adding imagery merely to make the project appear more advanced.
+
+\subsection{Explainability must be separated from causality}
+SHAP is relevant because a price model should not be treated as an unexplained black box. Feature attribution can show which inputs influence a particular model prediction and can help detect implausible model behaviour. For example, if a model appears to rely heavily on an administrative identifier or an artefact of the data collection process, that may indicate leakage or a spurious relationship. Global and local attributions can support model debugging and communication.
+
+However, an attribution value is not a causal effect. A feature may receive high attribution because it is correlated with another variable, because it proxies for an omitted factor, or because the model has learned a pattern that does not persist under distribution shift. A statement that floor level or proximity to transit ``causes'' a price change requires a separate causal design, not merely a SHAP plot. DIC4 includes a reference on AI-agent housing prediction with causal inference [7], but the assumptions, treatment definitions, confounder control, and identification strategy must be examined before using it as support for causal claims. Until then, THIA should use terms such as model attribution, association, or predictive contribution.
+
+\subsection{RAG improves access to knowledge but does not guarantee truth}
+RAG is useful for THIA because the project must interpret official data dictionaries, regulatory texts, and definitions that may change over time. Retrieval provides a way to expose relevant source passages to the language model instead of relying only on parametric memory. This can improve traceability and make it easier to update the system when a rule changes. The versioning requirement in DIC4 is particularly important: a document may be relevant but no longer effective, or it may apply to a different jurisdiction or transaction type.
+
+Accordingly, the RAG index should store more than text chunks and embeddings. Each record should include source identity, jurisdiction, document version, publication date, effective date, and section-level provenance. Retrieval should apply metadata constraints before or alongside semantic similarity. A retrieved passage should also be checked for whether it actually supports the claim being made. High retrieval similarity does not prove that a rule is current, authoritative, or sufficient. For numerical housing analysis, regulatory retrieval must be combined with validated transaction observations; a regulatory passage cannot substitute for missing market data.
+
+\subsection{Bounded ReAct and Safe Stop as testable design decisions}
+ReAct is a suitable orchestration pattern for queries that require multiple steps. A user may ask for a district-specific median, restrict the building type, request a time range, and ask how parking affects interpretation. The agent can validate the query, call a transaction-statistics tool, retrieve the relevant parking definition, inspect the observations, and produce a cited explanation. The advantage over a rigid workflow is the ability to select a sequence of tools based on the request.
+
+This flexibility creates operational risks. An agent may invoke an inappropriate tool, repeat a failed action, exceed a latency budget, or generate an unsupported statement after receiving incomplete observations. DIC4 addresses this with a finite tool whitelist, a maximum of six reasoning steps, and at most one retry for a transient error. These are not cosmetic implementation details; they define the system's operational envelope and should be tested.
+
+Safe Stop is equally important. If schema validation fails, provenance is absent, units are inconsistent, the time period is invalid, spatial scope is mismatched, or the sample is insufficient, the system should not produce a price claim. It should explain which condition failed and identify what evidence is needed. Abstention should be evaluated as a system behaviour rather than treated as an inconvenience. In a consequential domain, a justified refusal to estimate can be preferable to an unsupported number. At the same time, the team must measure over-abstention: if the gate rejects too many answerable queries, the system may be safe but not useful.
+
+\subsection{The experiment must isolate the value of each component}
+DIC4 proposes a two-layer evaluation. Layer 1 evaluates data and price analytics using coverage/completeness and, once training is conducted, MAE, RMSE, and $R^2$ under spatial and temporal holdouts. Layer 2 evaluates agent reliability using tool legality, citation support, data timeliness, unsupported price-claim rate, Safe Stop rate on insufficient-evidence queries, latency, and execution cost. This separation is sound because model prediction quality and agent answer reliability are not interchangeable.
+
+The agent comparison should use the same query set, data snapshot, and knowledge base for the fixed deterministic workflow and bounded ReAct+RAG. An ungated ReAct baseline should also be included if feasible, because it helps measure the effect of the Evidence Gate itself. The query set should include both answerable and deliberately insufficient-evidence cases. For answerable queries, citation support should be checked claim by claim. For insufficient queries, the evaluation should check whether the system abstains and whether it explains the missing evidence correctly. Unsupported numerical claims should be counted separately from general answer quality.
+
+The three hypotheses in DIC4 are appropriately falsifiable. H1 asks whether bounded ReAct+RAG can achieve citation support comparable to the fixed workflow on complex multi-condition queries. H2 asks whether the Evidence Gate reduces unsupported price claims relative to ungated ReAct. H3 recognizes that a fixed workflow may remain preferable for routine queries if it achieves similar reliability at lower latency and cost. This third hypothesis is especially important: the research should not assume that the most agentic architecture is always the best deployment choice.
+
+\subsection{Data feasibility and limits on claims}
+The completed feasibility audit is a real result, but it is a data-inventory result rather than a model-performance result. DIC4 reports 10,638 raw records across 32 fields and 9,152 residential candidates selected through researcher-defined filtering. It also reports 6,587 records in the Land+Building+Parking category, or 61.9\% of the raw snapshot. This supports the need for explicit parking and unit-price caveats. The audit further identifies a mismatch between the publication-batch label and transaction date codes, and it notes that location de-identification limits fine-grained spatial analysis.
+
+These facts have direct implications for the paper. The 9,152 candidates must not be described as the official total number of municipal residential transactions. The single Taichung snapshot must not support national-level conclusions. De-identified public records must not be used to claim exact street-address prediction. The date-code mismatch must be resolved before temporal modelling. The DIC4 status of ``Conditional Go'' means that schema and inclusion review may proceed, while immediate valuation training and causal claims remain blocked pending verification. Live model training, ablation studies, and ReAct-versus-workflow benchmarks are explicitly pending and must not be reported as completed.
+
+\subsection{Overall research judgement}
+THIA's strongest potential contribution is the integration of validated numerical analysis and natural-language interaction under explicit evidence governance. The project should prioritize data semantics, deterministic statistics, versioned retrieval, bounded orchestration, and evaluation before adding more complex neural architectures. Its novelty should be demonstrated through a controlled comparison and measured reductions in unsupported claims, not by the number of AI components in the architecture. If the Evidence Gate improves claim support while maintaining useful answer coverage, and if bounded ReAct adds value for complex queries at an acceptable cost, the project will provide a defensible contribution to Taiwan-specific real-estate decision support.
+
+\section{Conclusion}
+The literature supports a staged design. Classical appraisal establishes interpretable comparisons; machine learning tests nonlinear patterns; spatiotemporal and multimodal methods can add context when data quality permits; explainability supports model diagnostics; RAG grounds answers in external documents; and ReAct enables dynamic tool use. THIA's proposed contribution is to integrate these capabilities through deterministic transaction tools, versioned domain retrieval, bounded actions, and an explicit Evidence and Safety Gate with Safe Stop. The next step is not to claim that the proposed agent already outperforms alternatives, but to verify the data dictionary and execute the planned two-layer experiments under controlled conditions.
+
+\begin{thebibliography}{24}
+\bibitem{wang2021} P.-Y. Wang et al., ``Deep learning model for house price prediction using heterogeneous data analysis along with joint self-attention mechanism,'' \emph{IEEE Access}, 2021. DOI and volume/pages should be verified from the publisher record.
+\bibitem{chiu2022} S.-M. Chiu et al., ``Estate price prediction system based on temporal and spatial features and lightweight deep learning model,'' \emph{Applied Intelligence}, 2022. DOI and volume/pages should be verified from the publisher record.
+\bibitem{wangstreet2023} G.-Y. Wang, ``The effect of environment on housing prices: Evidence from the Google Street View,'' \emph{Journal of Forecasting}, 2023. Full issue/pages/DOI require verification.
+\bibitem{chou2023} S.-C. Chou et al., ``Application of mass appraisal models with time and space factors,'' \emph{Journal of Housing Studies}, 2023. Full author list, issue/pages/DOI require verification.
+\bibitem{hung2025} C.-H. Hung et al., ``The housing price dynamics and macroeconomic factors: Evidence of Taiwan housing market,'' \emph{International Journal of Strategic Property Management}, 2025. Full metadata requires verification.
+\bibitem{yang2025} Y. Yang, ``Influence of a special tax-cooling measure on housing prices in Taiwan,'' \emph{The Japanese Economic Review}, 2025. Full metadata requires verification.
+\bibitem{chang2025} R.-I. Chang et al., ``Housing price prediction using AI agent with causal inference for societal factor selection,'' \emph{IEEE Access}, 2025. Full metadata requires verification.
+\bibitem{lundberg2017} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{Advances in Neural Information Processing Systems}, 2017.
+\bibitem{roberts2017} D. R. Roberts et al., ``Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure,'' \emph{Ecography}, 2017.
+\bibitem{ecker2022} M. D. Ecker and H. R. Isakson, ``Cross-validation techniques for resampling housing sales,'' \emph{Journal of Property Tax Assessment \& Administration}, 2022. Full metadata requires verification.
+\bibitem{lewis2020} P. Lewis et al., ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{Advances in Neural Information Processing Systems}, 2020.
+\bibitem{yao2023} S. Yao et al., ``ReAct: Synergizing reasoning and acting in language models,'' in \emph{International Conference on Learning Representations}, 2023.
+\bibitem{schick2023} T. Schick et al., ``Toolformer: Language models can teach themselves to use tools,'' in \emph{Advances in Neural Information Processing Systems}, 2023.
+\bibitem{shen2023} Y. Shen et al., ``HuggingGPT: Solving AI tasks with ChatGPT and its friends in Hugging Face,'' in \emph{Advances in Neural Information Processing Systems}, 2023.
+\bibitem{wang2023} L. Wang et al., ``Plan-and-solve prompting: Improving zero-shot chain-of-thought reasoning by large language models,'' in \emph{Proceedings of the Annual Meeting of the Association for Computational Linguistics}, 2023.
+\bibitem{xu2023} B. Xu et al., ``ReWOO: Decoupling reasoning from observations for efficient augmented language models,'' arXiv preprint, 2023. Verify final publication status and identifier.
+\bibitem{shinn2023} N. Shinn et al., ``Reflexion: Language agents with verbal reinforcement learning,'' in \emph{Advances in Neural Information Processing Systems}, 2023.
+\bibitem{yaotree2023} S. Yao et al., ``Tree of thoughts: Deliberate problem solving with large language models,'' in \emph{Advances in Neural Information Processing Systems}, 2023.
+\bibitem{kim2024} S. Kim et al., ``An LLM compiler for parallel function calling,'' in \emph{International Conference on Machine Learning}, 2024. Full metadata requires verification.
+\bibitem{haurum2024} K. R. Haurum et al., ``Real estate with AI: An agent based on LangChain,'' \emph{Procedia Computer Science}, 2024. Full metadata requires verification.
+\bibitem{zhu2025} K. Zhu and Y. Han, ``REAL: Benchmarking abilities of large language models for housing transactions and services,'' arXiv preprint, 2025. Verify identifier and version.
+\bibitem{moi} Ministry of the Interior, R.O.C. (Taiwan), ``Real Estate Actual Price Inquiry Service and Batch Open Data Portal.'' Online resources: \url{https://lvr.land.moi.gov.tw/jsp/qa.jsp} and \url{https://plvr.land.moi.gov.tw/DownloadOpenData}. Access date as stated in DIC4: Nov. 11, 2026.
+\bibitem{lin2024} C.-H. Lin, ``Constructing a housing price prediction model with machine learning,'' M.S. thesis, National Central University, 2024. Repository record and full title require verification.
+\bibitem{chang2024} T.-Y. Chang, ``Predicting Taiwan housing price with machine learning methods,'' M.S. thesis, National Sun Yat-sen University, 2024. Repository record and full title require verification.
+\end{thebibliography}
+
+\end{document}
